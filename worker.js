@@ -4,6 +4,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/state") {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_state (id TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
       if (request.method === "GET") {
         const row = await env.DB.prepare("SELECT value FROM app_state WHERE id = 'main'").first();
         return json(row ? JSON.parse(row.value) : null);
